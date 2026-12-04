@@ -44,8 +44,9 @@ def cmd_run(a):
             db.upsert(job, "skipped", notes=f"score {job.score} < {cfg['min_score']}")
             continue
         job.salary = salary.annual_usd(job.description)
-        if job.salary and job.salary < cfg["pay"]["min_known_usd"]:
-            db.upsert(job, "skipped", notes=f"stated pay ~${job.salary:,} below minimum")
+        floor = cfg["pay"]["min_known_usd"].get(job.region, 0)
+        if job.salary and job.salary < floor:
+            db.upsert(job, "skipped", notes=f"stated pay ~${job.salary:,} below {job.region} minimum")
             continue
         job.priority = salary.priority(job.score, job.salary, cfg)
         cands.append(job)

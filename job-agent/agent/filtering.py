@@ -1,17 +1,37 @@
 """Eligibility filters + keyword-fit scoring (also serves as the ATS keyword check)."""
 import re
 
-NA = re.compile(r"\b(united states|usa|u\.s\.|canada|remote[- ]?(us|usa|canada)|"
-                r"toronto|vancouver|montreal|montréal|ottawa|waterloo|calgary|"
-                r"new york|san francisco|seattle|boston|austin|chicago|los angeles|"
-                r"palo alto|mountain view|cambridge, ma|washington|denver|atlanta|"
-                r", (ca|ny|wa|ma|tx|il|co|ga|va|nc|pa|nj|on|bc|qc|ab))\b|, (CA|NY|WA|MA|TX|IL|CO|GA|VA|NC|PA|NJ|ON|BC|QC|AB)\b",
-                re.I)
+US_STATES = "AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC".split()
+REGIONS = {
+    "Canada": re.compile(r"\b(canada|toronto|vancouver|montr[eé]al|ottawa|waterloo|calgary|edmonton|quebec|"
+                         r"ontario|british columbia|alberta)\b|,\s?(ON|BC|QC|AB)\b", re.I),
+    "UK": re.compile(r"\b(united kingdom|uk|england|scotland|wales|london|cambridge, uk|oxford|manchester|"
+                     r"edinburgh|bristol|belfast|leeds)\b", re.I),
+    "Europe": re.compile(r"\b(europe|emea|germany|berlin|munich|france|paris|netherlands|amsterdam|spain|"
+                         r"madrid|barcelona|ireland|dublin|switzerland|zurich|z[uü]rich|geneva|lausanne|sweden|"
+                         r"stockholm|denmark|copenhagen|norway|oslo|finland|helsinki|austria|vienna|belgium|"
+                         r"brussels|italy|milan|portugal|lisbon|poland|warsaw|czech|prague|estonia|tallinn)\b", re.I),
+    "US": re.compile(r"\b(united states|usa|u\.s\.|(us|usa)\W+remote|remote\W+(in\W+)?(the\W+)?(us|usa|u\.s\.|united states)\b|new york|san francisco|seattle|"
+                     r"boston|austin|chicago|los angeles|palo alto|mountain view|denver|atlanta|washington)\b|"
+                     r",\s?(" + "|".join(US_STATES) + r")\b"),
+}
+
+
+def region_of(location):
+    loc = location or ""
+    for name in ("Canada", "UK", "Europe", "US"):   # most specific first
+        if REGIONS[name].search(loc):
+            return name
+    return ""
+
+
 NO_SPONSOR = re.compile(
     r"(no|not|unable to|cannot|can't|won't|will not)\W+(\w+\W+){0,4}(visa )?sponsor|"
     r"without (the need for )?(visa )?sponsorship|"
     r"must be (a )?(u\.?s\.? )?(citizen|permanent resident)|us citizen(ship)? (is )?required|"
-    r"security clearance|authorized to work in the (u\.?s|united states|canada) without",
+    r"security clearance|authorized to work in the (u\.?s|united states|canada) without|"
+    r"(right|eligib\w+|authori[sz]\w+|permit)\W+(\w+\W+){0,3}to work in the (uk|united kingdom|eu|european union|eea|ireland|germany|netherlands|france)|"
+    r"(eu|eea|uk|swiss) (citizens?|nationals?) only|(british|irish|eu) citizens?(hip)? (is )?required",
     re.I)
 YEARS = re.compile(r"(\d{1,2})\s*\+?\s*(?:-\s*\d+\s*)?(?:or more )?years?", re.I)
 
@@ -27,8 +47,9 @@ def eligible(job, cfg):
         return False, "senior title"
     if not any(x in t for x in tgt["include_title"]):
         return False, "title not early-career/ML"
-    if not NA.search(job.location or "") and "remote" not in (job.location or "").lower():
-        return False, "location not US/Canada"
+    job.region = region_of(job.location)
+    if job.region not in tgt["regions"]:
+        return False, "region not targeted"
     if tgt.get("skip_if_no_sponsorship_phrases") and NO_SPONSOR.search(job.description):
         return False, "no sponsorship / citizenship required"
     if required_years(job.description) > tgt["max_years_required"]:

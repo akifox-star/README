@@ -6,11 +6,15 @@ dry_run: true              # nothing is emailed until you pass --live
 
 pay:                       # you prioritise high pay: ranking = 40% keyword fit + 60% salary
   weight: 0.6              # 0 = ignore pay, 1 = pay only
-  min_known_usd: 90000     # skip postings whose STATED pay is below this (annualised USD; CAD converted)
+  min_known_usd:           # skip postings whose STATED pay is below this (annualised USD; CAD/GBP/EUR converted)
+    US: 90000
+    Canada: 70000
+    UK: 60000
+    Europe: 50000
   neutral_usd: 120000      # value assumed when a posting states no pay
 
 target:
-  countries: [US, Canada]
+  regions: [US, Canada, UK, Europe]   # remove one to exclude it
   include_title: [junior, "new grad", graduate, "early career", "entry level", entry-level, fellow, fellowship, "residen", associate, "research engineer", "machine learning", "ai ", "data scientist", "applied scientist", intern]
   exclude_title: [senior, sr., staff, principal, lead, manager, director, head, vp, "iii", "iv"]
   keywords_any: [machine learning, deep learning, ai, llm, diffusion, federated, privacy, security, adversarial, computer vision, nlp, rag, research]
@@ -19,9 +23,9 @@ target:
 
 # Public ATS job-board APIs (no scraping, no login). Add company slugs you like.
 sources:
-  greenhouse: [anthropic, openai, scaleai, databricks, cohere, huggingface]
+  greenhouse: [anthropic, openai, scaleai, databricks, cohere, huggingface, deepmind, stabilityai, wayve, graphcore]  # unknown slugs just log a warning
   lever: [mistral, palantir]
-  ashby: [openai, cohere, perplexity]
+  ashby: [openai, cohere, perplexity, elevenlabs, synthesia]
   manual_dir: jobs_manual   # drop any posting as .txt (first line = title | company | location | apply_url_or_email)
 
 llm:

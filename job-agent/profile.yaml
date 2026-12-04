@@ -96,4 +96,6 @@ work_authorization:
   needs_sponsorship_us: true      # update to your real situation
   needs_sponsorship_canada: true
   earliest_start: "Mar. 2027"     # after Orange internship / degree (Feb. 2027)
+  needs_sponsorship_uk: true
+  needs_sponsorship_eu: true      # CHECK: if you hold an EU/Schengen right to work, set false and tell me
   willing_to_relocate: true

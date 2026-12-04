@@ -44,3 +44,16 @@ def test_salary_and_priority():
     assert salary.annual_usd("no pay listed") == 0
     assert salary.priority(60, 180000, cfg) > salary.priority(90, 100000, cfg)   # pay outranks fit
     assert salary.priority(60, 0, cfg) > salary.priority(60, 80000, cfg)         # unknown beats low
+
+
+def test_regions_and_currency():
+    from agent import salary
+    for loc, reg in [("London, UK", "UK"), ("Zürich, Switzerland", "Europe"), ("Paris, France", "Europe"),
+                     ("Toronto, ON", "Canada"), ("Austin, TX", "US"), ("Remote - UK", "UK"), ("Bangalore, India", "")]:
+        assert filtering.region_of(loc) == reg, loc
+    assert filtering.eligible(J("ML Engineer, Graduate", "London, UK"), cfg)[0]
+    assert filtering.eligible(J("ML Engineer, Graduate", "Berlin, Germany"), cfg)[0]
+    assert not filtering.eligible(J("ML Engineer, Graduate", "Bangalore, India"), cfg)[0]
+    assert not filtering.eligible(J("ML Engineer, Graduate", "London, UK", "You must have the right to work in the UK."), cfg)[0]
+    assert salary.annual_usd("Salary £60,000 - £80,000") == int(70000 * 1.27)
+    assert salary.annual_usd("Gehalt €55,000 - €75,000") == int(65000 * 1.08)

@@ -2,9 +2,12 @@
 import re
 
 CAD_TO_USD = 0.73
+GBP_TO_USD = 1.27
+EUR_TO_USD = 1.08
+CUR = r"(CA\$|C\$|CAD|US\$|USD|GBP|EUR|\$|£|€)"
 NUM = r"(\d{2,3}(?:,\d{3})+|\d{2,3}(?:\.\d+)?\s?[kK]|\d{2,3}(?:\.\d{2})?)"
-RANGE = re.compile(r"(CA\$|C\$|CAD|US\$|USD|\$)\s?" + NUM + r"(?:\s?(?:CAD|USD))?\s*(?:-|–|—|to)\s*(?:CA\$|C\$|US\$|\$)?\s?" + NUM
-                   + r"(?:\s?(CAD|USD))?", re.I)
+RANGE = re.compile(CUR + r"\s?" + NUM + r"(?:\s?(?:CAD|USD))?\s*(?:-|–|—|to)\s*(?:CA\$|C\$|US\$|GBP|EUR|\$|£|€)?\s?" + NUM
+                   + r"(?:\s?(CAD|USD|GBP|EUR))?", re.I)
 
 
 def _n(s):
@@ -24,6 +27,10 @@ def annual_usd(text):
         mid = (lo + hi) / 2
         if re.search(r"cad|c\$|ca\$|canad", ctx):
             mid *= CAD_TO_USD
+        elif re.search(r"£|gbp", ctx):
+            mid *= GBP_TO_USD
+        elif re.search(r"€|eur", ctx):
+            mid *= EUR_TO_USD
         best = max(best, mid)   # postings often list several location tiers: take the best
     return int(best)
 

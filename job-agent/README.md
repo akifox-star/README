@@ -1,4 +1,4 @@
-# job-agent — tailored, ATS-optimised applications (US & Canada, early-career)
+# job-agent — tailored, ATS-optimised applications (US, Canada, UK & Europe, early-career)
 
 Pipeline: **fetch → filter → score → tailor → render PDF → review → send**
 
@@ -14,8 +14,9 @@ python -m agent mark-applied <text>     # after you submit a pack manually
 
 ## What it does
 - **Sources:** public ATS job-board APIs (companies listed in `config.yaml`) plus any posting you drop in `jobs_manual/`.
-- **Filters:** early-career/fellowship/junior titles, US/Canada, drops senior roles, postings requiring >2 years,
-  and postings that refuse sponsorship or require citizenship/clearance.
+- **Filters:** early-career/fellowship/junior titles in the regions listed in `target.regions` (US, Canada, UK, Europe), drops senior roles, postings requiring >2 years,
+  and postings that refuse sponsorship or require citizenship, clearance or an existing UK/EU right to work.
+  Pay minimums are per region (`pay.min_known_usd`); GBP/EUR/CAD pay is converted to USD for ranking, so US roles naturally rank first and UK/Europe fill the rest of the 50.
 - **ATS score:** keyword overlap between the posting and your profile; below `min_score` is skipped.
 - **Tailoring:** Claude reorders experience, picks bullets (verbatim), writes the summary and a cover letter.
   A guardrail (`agent/guard.py`) rejects any invented number, skill or "N years" claim; on failure it falls back

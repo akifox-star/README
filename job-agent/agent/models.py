@@ -13,5 +13,6 @@ class Job:
     apply_email: str = ""
     score: int = 0
     salary: int = 0
+    region: str = ""
     priority: float = 0.0
     reasons: list = field(default_factory=list)
