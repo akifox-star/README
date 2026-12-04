@@ -1,0 +1,31 @@
+daily_cap: 50              # hard cap on applications SENT per calendar day
+min_score: 45              # 0-100 keyword-fit score needed to bother applying
+send_delay_seconds: [45, 120]   # random pause between sends (looks human, avoids SMTP throttling)
+auto_approve: false        # false = you approve each tailored pack with `review`; true = fully automatic
+dry_run: true              # nothing is emailed until you pass --live
+
+target:
+  countries: [US, Canada]
+  include_title: [junior, "new grad", graduate, "early career", "entry level", entry-level, fellow, fellowship, "residen", associate, "research engineer", "machine learning", "ai ", "data scientist", "applied scientist", intern]
+  exclude_title: [senior, sr., staff, principal, lead, manager, director, head, vp, "iii", "iv"]
+  keywords_any: [machine learning, deep learning, ai, llm, diffusion, federated, privacy, security, adversarial, computer vision, nlp, rag, research]
+  max_years_required: 2          # skip postings demanding more than this
+  skip_if_no_sponsorship_phrases: true
+
+# Public ATS job-board APIs (no scraping, no login). Add company slugs you like.
+sources:
+  greenhouse: [anthropic, openai, scaleai, databricks, cohere, huggingface]
+  lever: [mistral, palantir]
+  ashby: [openai, cohere, perplexity]
+  manual_dir: jobs_manual   # drop any posting as .txt (first line = title | company | location | apply_url_or_email)
+
+llm:
+  model: claude-sonnet-5-5
+  enabled: true     # falls back to deterministic tailoring if no ANTHROPIC_API_KEY
+
+smtp:               # only used with --live and only for postings that publish an apply email
+  host: smtp.gmail.com
+  port: 587
+  user_env: SMTP_USER
+  pass_env: SMTP_APP_PASSWORD
+  from_name: Mohamed Ali Akif

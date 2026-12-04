@@ -1,0 +1,6 @@
+anthropic>=0.40
+pyyaml
+requests
+reportlab
+pypdf
+pytest

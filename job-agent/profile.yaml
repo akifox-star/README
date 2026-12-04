@@ -1,0 +1,99 @@
+# Single source of truth. The agent may SELECT, REORDER and summarise from this file,
+# but the guardrail rejects any number / skill / employer that is not here.
+contact:
+  name: Mohamed Ali Akif
+  email: mohamed_ali.akif@centrale-med.fr
+  phone: "+33 7 46 54 96 76"
+  location: Belfort, France
+  linkedin: "LinkedIn: Mohamed Ali Akif"   # replace with the full URL
+  github: ""                                # add if you have one
+
+headline: "AI/ML Engineer & Researcher — Adversarial Robustness, Generative AI Security, Federated Learning"
+default_summary: >
+  AI engineer (MSc Artificial Intelligence, Centrale Méditerranée) with research experience at Orange Innovation
+  in diffusion-model watermarking, data-poisoning evaluation and vertical federated learning, plus applied
+  deep-learning internships in computer vision, bioinformatics and scientific simulation.
+
+research_interests: >
+  Adversarial Robustness in Deep Learning, Generative AI Security (Diffusion Watermarking, Data Poisoning),
+  Privacy-Preserving ML, LLMs & RAG, Scientific/Industrial AI.
+
+education:
+  - school: École Centrale Casablanca
+    place: Casablanca, Morocco
+    degree: "Engineering Degree (Diplôme d'Ingénieur) in Industrial Engineering & Industry 4.0"
+    dates: "Expected Feb. 2027"
+  - school: École Centrale Méditerranée (Digital Lab)
+    place: Marseille, France
+    degree: "Master of Science in Artificial Intelligence — GPA: 3.3 / 4.0"
+    dates: "Degree awarded Nov. 2025"
+  - school: CPGE Reda Slaoui
+    place: Agadir, Morocco
+    degree: "Classes Préparatoires aux Grandes Écoles — Mathematics & Physics (MP)"
+    dates: "Sept. 2020 – June 2022"
+
+experience:
+  - id: orange_research
+    company: Orange Innovation (Flux Vision Team)
+    role: Machine Learning Research Intern
+    place: Belfort, France
+    dates: "Sept. 2026 – Feb. 2027"
+    bullets:
+      - "Prototyped from-scratch Trojan backdoor watermarking on unconditional diffusion models using dual distinct Gaussian noise distributions to enforce model IP protection and adversarial robustness."
+      - "Evaluated generative AI attack surfaces against targeted data poisoning and assessed synthetic mobility trajectory privacy using the SGDP safety metric on GeoLife datasets."
+  - id: orange_vfl
+    company: Orange Innovation (Data & AI Team)
+    role: AI Engineer Intern
+    place: Belfort, France
+    dates: "March 2025 – Aug. 2025"
+    bullets:
+      - "Architected a Vertical Federated Learning (VFL) pipeline from scratch using Docker, tree-based federation, and PMOO aggregation across multi-party telecom datasets."
+      - "Integrated Flower, FedLearner, SecureBoost, and knowledge distillation, achieving 79%–83% classification accuracy."
+  - id: id_solutions
+    company: ID Solutions
+    role: AI Engineer Intern
+    place: Marseille, France
+    dates: "Dec. 2024 – Feb. 2025"
+    bullets:
+      - "Built a generative bioinformatics pipeline combining DNABERT, BioBERT, AI agents, and RAG on validated DNA samples for PCR probe prediction, narrowing >500,000 structures to top 30 candidates via KNN clustering."
+  - id: aip
+    company: Astro Images Processing (AIP)
+    role: AI Engineer Intern
+    place: Mulhouse, France
+    dates: "Oct. 2024 – Dec. 2024"
+    bullets:
+      - "1st Place Winner, International Astrophysics AI Competition (95% accuracy); trained deep segmentation architectures on 40 GB GPU servers across >10,000 noisy astronomical images."
+  - id: natberry
+    company: Natberry
+    role: AI Engineer Intern
+    place: Casablanca, Morocco
+    dates: "April 2024 – Aug. 2024"
+    bullets:
+      - "Trained CNN computer vision models (>84% accuracy) for automated agricultural quality defect detection using curated datasets with cross-validation."
+  - id: lafarge
+    company: LafargeHolcim
+    role: Modeling & Simulation Engineering Intern
+    place: Casablanca, Morocco
+    dates: "Summer 2023"
+    bullets:
+      - "Developed a MATLAB digital twin simulating multiphase cement flow (Navier-Stokes equations) across the rotary kiln and preheater tower, validated against experimental kinetics (R² > 0.92)."
+
+publications:
+  - "AI Watermarking Paper & Patent (In Preparation): Trojan backdoor watermarking for unconditional diffusion models (Orange Innovation)."
+  - "LLM Explanation Faithfulness (Manuscript in Preparation): faithfulness and reliability metrics for large language model explanations."
+
+honors:
+  - "1st Place Winner, International Astrophysics AI Competition (AIP)"
+  - "Campus Innovation Award, École Centrale Casablanca (smart waste-sorting bin & route optimization)"
+
+skills:
+  AI/ML: [Diffusion Models, Adversarial Robustness, AI Watermarking, Vertical Federated Learning, Federated Learning, LLMs, RAG, Agentic AI, Transformers, DNABERT, BioBERT, CNNs, YOLO, Computer Vision, Knowledge Distillation, Data Poisoning, Privacy-Preserving ML]
+  Frameworks & Tools: [PyTorch, Hugging Face, TensorFlow, Flower, Scikit-learn, Docker, Linux, Git, MATLAB, LaTeX, Python]
+  Languages: [Arabic (Native), French (Fluent), English (Professional — TOEIC 790)]
+
+# Questions every application form asks. Fill honestly; the agent never guesses these.
+work_authorization:
+  needs_sponsorship_us: true      # update to your real situation
+  needs_sponsorship_canada: true
+  earliest_start: "Mar. 2027"     # after Orange internship / degree (Feb. 2027)
+  willing_to_relocate: true
