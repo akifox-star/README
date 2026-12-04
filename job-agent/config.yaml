@@ -29,8 +29,10 @@ sources:
   manual_dir: jobs_manual   # drop any posting as .txt (first line = title | company | location | apply_url_or_email)
 
 llm:
-  model: claude-sonnet-5-5
-  enabled: true     # falls back to deterministic tailoring if no ANTHROPIC_API_KEY
+  provider: deepseek   # anthropic | deepseek | qwen | kimi | glm | any other name + base_url/model/key_env
+  model: ""            # empty = provider default (deepseek-chat, qwen-plus, kimi-k2..., glm-4-plus)
+  enabled: true         # falls back to deterministic tailoring if the provider's key env var is not set
+  # key_env: MY_KEY_VAR # only to override the default env var name (DEEPSEEK_API_KEY, DASHSCOPE_API_KEY, MOONSHOT_API_KEY, ZHIPU_API_KEY)
 
 smtp:               # only used with --live and only for postings that publish an apply email
   host: smtp.gmail.com

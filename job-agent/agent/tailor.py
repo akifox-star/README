@@ -43,24 +43,53 @@ def deterministic(profile, job, cfg):
     }
 
 
-def llm(profile, job, cfg):
-    import anthropic
-    client = anthropic.Anthropic()
-    msg = client.messages.create(
-        model=cfg["llm"]["model"], max_tokens=3000, system=SYSTEM,
-        messages=[{"role": "user", "content": json.dumps({
-            "profile": profile,
-            "job": {"title": job.title, "company": job.company, "location": job.location,
-                    "description": job.description[:9000]}}, ensure_ascii=False)}])
-    raw = msg.content[0].text
+PRESETS = {   # OpenAI-compatible endpoints; check the provider docs if a model name has changed
+    "deepseek": ("https://api.deepseek.com", "deepseek-chat", "DEEPSEEK_API_KEY"),
+    "qwen": ("https://dashscope-intl.aliyuncs.com/compatible-mode/v1", "qwen-plus", "DASHSCOPE_API_KEY"),
+    "kimi": ("https://api.moonshot.ai/v1", "kimi-k2-0905-preview", "MOONSHOT_API_KEY"),
+    "glm": ("https://open.bigmodel.cn/api/paas/v4", "glm-4-plus", "ZHIPU_API_KEY"),
+}
+
+
+def _user_payload(profile, job):
+    return json.dumps({"profile": profile, "job": {"title": job.title, "company": job.company,
+                       "location": job.location, "description": job.description[:9000]}}, ensure_ascii=False)
+
+
+def _parse(raw):
     return json.loads(raw[raw.index("{"): raw.rindex("}") + 1])
+
+
+def key_env(cfg):
+    prov = cfg["llm"].get("provider", "anthropic")
+    return "ANTHROPIC_API_KEY" if prov == "anthropic" else cfg["llm"].get("key_env") or PRESETS[prov][2]
+
+
+def llm(profile, job, cfg):
+    l = cfg["llm"]
+    prov = l.get("provider", "anthropic")
+    if prov == "anthropic":
+        import anthropic
+        msg = anthropic.Anthropic().messages.create(
+            model=l["model"], max_tokens=3000, system=SYSTEM,
+            messages=[{"role": "user", "content": _user_payload(profile, job)}])
+        return _parse(msg.content[0].text)
+    import requests
+    base, default_model, _ = PRESETS.get(prov, (l.get("base_url"), l.get("model"), ""))
+    r = requests.post(base.rstrip("/") + "/chat/completions", timeout=120,
+                      headers={"Authorization": "Bearer " + os.environ[key_env(cfg)]},
+                      json={"model": l.get("model") or default_model, "temperature": 0.3,
+                            "messages": [{"role": "system", "content": SYSTEM},
+                                         {"role": "user", "content": _user_payload(profile, job)}]})
+    r.raise_for_status()
+    return _parse(r.json()["choices"][0]["message"]["content"])
 
 
 def tailor(profile, job, cfg):
     """Returns (plan, notes). Falls back to deterministic if LLM unavailable or fails the guardrail."""
     notes = []
     plan = None
-    if cfg["llm"]["enabled"] and os.environ.get("ANTHROPIC_API_KEY"):
+    if cfg["llm"]["enabled"] and os.environ.get(key_env(cfg)):
         try:
             plan = llm(profile, job, cfg)
             ids = {e["id"] for e in profile["experience"]}

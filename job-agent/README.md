@@ -4,7 +4,7 @@ Pipeline: **fetch → filter → score → tailor → render PDF → review → 
 
 ```
 pip install -r requirements.txt
-export ANTHROPIC_API_KEY=...            # optional; without it, deterministic tailoring is used
+export DEEPSEEK_API_KEY=...             # or DASHSCOPE_API_KEY (qwen), MOONSHOT_API_KEY (kimi), ZHIPU_API_KEY (glm), ANTHROPIC_API_KEY; set `llm.provider` in config.yaml
 python -m agent run                     # fetch Greenhouse/Lever/Ashby + jobs_manual/, prepare up to 50 packs
 python -m agent review                  # approve/skip each pack (or --all)
 python -m agent send                    # DRY-RUN by default
