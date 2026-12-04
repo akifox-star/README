@@ -2,3 +2,4 @@ output/
 agent.db
 __pycache__/
 .pytest_cache/
+applications_log.csv

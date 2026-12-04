@@ -33,3 +33,8 @@ accounts get banned and applications flagged. For postings with no apply email, 
 1. Fix `profile.yaml`: LinkedIn URL, work-authorization answers, start date (Orange internship ends Feb 2027).
 2. Quality beats volume: 15–25 well-matched applications convert better than 50 weak ones; `min_score` controls this.
 3. Fellowships/PhD-adjacent programs: drop the posting in `jobs_manual/` (the format is in `example.txt`).
+
+## Application record
+Every application (emailed or marked applied) is appended to `applications_log.csv`: time, company, role, pay,
+where it went, and which files were attached. `python -m agent report [--all] [--email]` prints it, and
+`send --live` emails you a digest of the day automatically (to the address in `profile.yaml`).

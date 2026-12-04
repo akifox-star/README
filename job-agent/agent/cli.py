@@ -21,6 +21,38 @@ def load():
             yaml.safe_load((ROOT / "profile.yaml").read_text()))
 
 
+LOG = ROOT / "applications_log.csv"
+FIELDS = ["time", "how", "company", "title", "location", "pay_usd", "priority", "sent_to_or_url", "pack_folder", "files"]
+
+
+def log_application(r, how, files=""):
+    """Append one row per application: what was sent, to whom, with which files."""
+    import csv, datetime as dt
+    new = not LOG.exists()
+    with LOG.open("a", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, FIELDS)
+        if new:
+            w.writeheader()
+        w.writerow({"time": dt.datetime.now().isoformat(timespec="seconds"), "how": how, "company": r["company"],
+                    "title": r["title"], "location": r["location"], "pay_usd": r["salary"] or "",
+                    "priority": r["priority"], "sent_to_or_url": r["apply_email"] or r["url"],
+                    "pack_folder": r["out_dir"], "files": files})
+
+
+def digest_text(since_today=True):
+    import csv, datetime as dt
+    if not LOG.exists():
+        return "No applications logged yet."
+    today = dt.date.today().isoformat()
+    rows = [r for r in csv.DictReader(LOG.open(encoding="utf-8")) if not since_today or r["time"].startswith(today)]
+    lines = [f"Applications {'today' if since_today else 'to date'}: {len(rows)}\n"]
+    for r in rows:
+        pay = f" | ~${int(r['pay_usd']):,}" if r["pay_usd"] else ""
+        lines.append(f"- {r['time'][11:16]} [{r['how']}] {r['company']} — {r['title']} ({r['location']}{pay})\n"
+                     f"    {r['sent_to_or_url']}\n    files: {r['files']}")
+    return "\n".join(lines)
+
+
 def slug(s):
     return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")[:40]
 
@@ -111,9 +143,18 @@ def cmd_send(a):
         if live:
             mailer.send(cfg, prof, j, plan, files)
             db.set_status(r["id"], "sent")
+            log_application(r, "emailed", ", ".join(f.name for f in files) + ", cover_letter.txt")
             time.sleep(random.uniform(*cfg["send_delay_seconds"]))
         room -= 1
         print(f"{'sent' if live else 'would send'} -> {r['apply_email']}  ({r['company']} — {r['title']})")
+    if live:
+        body = digest_text()
+        print("\n" + body)
+        try:
+            mailer.send_digest(cfg, prof["contact"]["email"], "Job agent — applications sent today", body)
+            print(f"digest emailed to {prof['contact']['email']}")
+        except Exception as e:
+            print(f"[warn] digest email failed: {e}")
     if manual:
         print("\nSubmit these yourself on the employer site (pack is ready in each folder):")
         for r in manual:
@@ -126,7 +167,18 @@ def cmd_mark(a):
     for r in db.rows("approved"):
         if a.match.lower() in (r["id"] + r["company"] + r["title"]).lower():
             db.set_status(r["id"], "applied")
+            log_application(r, "manual-portal", "resume pdf, cover_letter.txt")
             print("marked applied:", r["company"], r["title"])
+
+
+def cmd_report(a):
+    """Print (and optionally email to yourself) what has been applied to."""
+    text = digest_text(since_today=not a.all)
+    print(text)
+    if a.email:
+        cfg, prof = load()
+        mailer.send_digest(cfg, prof["contact"]["email"], "Job agent — application report", text)
+        print(f"emailed to {prof['contact']['email']}")
 
 
 def cmd_tailor_one(a):
@@ -152,6 +204,7 @@ def main():
     s = sub.add_parser("review"); s.add_argument("--all", action="store_true"); s.set_defaults(f=cmd_review)
     s = sub.add_parser("send"); s.add_argument("--live", action="store_true"); s.set_defaults(f=cmd_send)
     s = sub.add_parser("mark-applied"); s.add_argument("match"); s.set_defaults(f=cmd_mark)
+    s = sub.add_parser("report"); s.add_argument("--all", action="store_true"); s.add_argument("--email", action="store_true"); s.set_defaults(f=cmd_report)
     s = sub.add_parser("tailor-one"); s.add_argument("file"); s.set_defaults(f=cmd_tailor_one)
     a = p.parse_args()
     a.f(a)
