@@ -13,7 +13,7 @@ def test_filters():
     assert filtering.eligible(J("ML Engineer, New Grad", "Toronto, ON"), cfg)[0]
     assert filtering.eligible(J("Research Fellow", "Remote - US"), cfg)[0]
     assert not filtering.eligible(J("Senior ML Engineer", "New York, NY"), cfg)[0]
-    assert not filtering.eligible(J("ML Engineer, New Grad", "London, UK"), cfg)[0]
+    assert not filtering.eligible(J("ML Engineer, New Grad", "Singapore"), cfg)[0]
     assert not filtering.eligible(J("ML Engineer, New Grad", "Austin, TX", "We cannot sponsor visas."), cfg)[0]
     assert not filtering.eligible(J("ML Engineer, Junior", "Austin, TX", "Requires 5+ years of experience"), cfg)[0]
 

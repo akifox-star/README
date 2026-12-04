@@ -11,8 +11,8 @@ REGIONS = {
                          r"madrid|barcelona|ireland|dublin|switzerland|zurich|z[uü]rich|geneva|lausanne|sweden|"
                          r"stockholm|denmark|copenhagen|norway|oslo|finland|helsinki|austria|vienna|belgium|"
                          r"brussels|italy|milan|portugal|lisbon|poland|warsaw|czech|prague|estonia|tallinn)\b", re.I),
-    "US": re.compile(r"\b(united states|usa|u\.s\.|(us|usa)\W+remote|remote\W+(in\W+)?(the\W+)?(us|usa|u\.s\.|united states)\b|new york|san francisco|seattle|"
-                     r"boston|austin|chicago|los angeles|palo alto|mountain view|denver|atlanta|washington)\b|"
+    "US": re.compile(r"(?i:\b(united states|usa|u\.s\.|(us|usa)\W+remote|remote\W+(in\W+)?(the\W+)?(us|usa|u\.s\.|united states)\b|new york|san francisco|seattle|"
+                     r"boston|austin|chicago|los angeles|palo alto|mountain view|denver|atlanta|washington)\b)|"
                      r",\s?(" + "|".join(US_STATES) + r")\b"),
 }
 
