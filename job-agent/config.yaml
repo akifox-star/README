@@ -4,6 +4,11 @@ send_delay_seconds: [45, 120]   # random pause between sends (looks human, avoid
 auto_approve: false        # false = you approve each tailored pack with `review`; true = fully automatic
 dry_run: true              # nothing is emailed until you pass --live
 
+pay:                       # you prioritise high pay: ranking = 40% keyword fit + 60% salary
+  weight: 0.6              # 0 = ignore pay, 1 = pay only
+  min_known_usd: 90000     # skip postings whose STATED pay is below this (annualised USD; CAD converted)
+  neutral_usd: 120000      # value assumed when a posting states no pay
+
 target:
   countries: [US, Canada]
   include_title: [junior, "new grad", graduate, "early career", "entry level", entry-level, fellow, fellowship, "residen", associate, "research engineer", "machine learning", "ai ", "data scientist", "applied scientist", intern]

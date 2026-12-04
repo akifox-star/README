@@ -33,3 +33,14 @@ def test_tailor_and_render(tmp_path):
     pdf = PdfReader(tmp_path / "r.pdf")
     assert len(pdf.pages) == 1
     assert "EXPERIENCE" in pdf.pages[0].extract_text()
+
+
+def test_salary_and_priority():
+    from agent import salary
+    assert salary.annual_usd("Pay range: $120,000 - $160,000 USD") == 140000
+    assert salary.annual_usd("Salary $130k–$150k") == 140000
+    assert salary.annual_usd("CAD $100,000 - $120,000") == int(110000 * 0.73)
+    assert salary.annual_usd("$50 - $70 per hour") == 124800
+    assert salary.annual_usd("no pay listed") == 0
+    assert salary.priority(60, 180000, cfg) > salary.priority(90, 100000, cfg)   # pay outranks fit
+    assert salary.priority(60, 0, cfg) > salary.priority(60, 80000, cfg)         # unknown beats low

@@ -32,8 +32,10 @@ def _get(url):
 
 
 def greenhouse(slug):
-    for j in _get(f"https://boards-api.greenhouse.io/v1/boards/{slug}/jobs?content=true").get("jobs", []):
+    for j in _get(f"https://boards-api.greenhouse.io/v1/boards/{slug}/jobs?content=true&pay_transparency=true").get("jobs", []):
         d = strip_html(j.get("content", ""))
+        for r in j.get("pay_input_ranges") or []:
+            d += f"\nPay range: ${int(r['min_cents'])//100:,} - ${int(r['max_cents'])//100:,} {r.get('currency_type', 'USD')}"
         yield Job(f"gh:{slug}:{j['id']}", j["title"], slug, (j.get("location") or {}).get("name", ""),
                   j["absolute_url"], d, "greenhouse", find_apply_email(d))
 
@@ -42,13 +44,19 @@ def lever(slug):
     for j in _get(f"https://api.lever.co/v0/postings/{slug}?mode=json"):
         d = j.get("descriptionPlain", "") + "\n" + "\n".join(
             l.get("text", "") + " " + strip_html(l.get("content", "")) for l in j.get("lists", []))
+        sr = j.get("salaryRange") or {}
+        if sr.get("min"):
+            d += f"\nPay range: ${int(sr['min']):,} - ${int(sr['max']):,} {sr.get('currency', 'USD')}"
         yield Job(f"lv:{slug}:{j['id']}", j["text"], slug, (j.get("categories") or {}).get("location", ""),
                   j["hostedUrl"], d, "lever", find_apply_email(d))
 
 
 def ashby(slug):
-    for j in _get(f"https://api.ashbyhq.com/posting-api/job-board/{slug}").get("jobs", []):
+    for j in _get(f"https://api.ashbyhq.com/posting-api/job-board/{slug}?includeCompensation=true").get("jobs", []):
         d = j.get("descriptionPlain") or strip_html(j.get("descriptionHtml", ""))
+        c = (j.get("compensation") or {}).get("scrapeableCompensationSalarySummary")
+        if c:
+            d += f"\nPay range: {c}"
         yield Job(f"ab:{slug}:{j['id']}", j["title"], slug, j.get("location", ""),
                   j.get("jobUrl", ""), d, "ashby", find_apply_email(d))
 

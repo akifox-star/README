@@ -12,4 +12,6 @@ class Job:
     source: str = "manual"
     apply_email: str = ""
     score: int = 0
+    salary: int = 0
+    priority: float = 0.0
     reasons: list = field(default_factory=list)

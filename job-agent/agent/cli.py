@@ -9,7 +9,7 @@ from pathlib import Path
 
 import yaml
 
-from . import filtering, mailer, render, sources, tailor
+from . import filtering, mailer, render, salary, sources, tailor
 from .db import DB
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -30,7 +30,8 @@ def cmd_run(a):
     cfg, prof = load()
     db = DB(ROOT / "agent.db")
     cap = a.limit or cfg["daily_cap"]
-    made = seen = 0
+    seen = 0
+    cands = []
     for job in sources.fetch_all(cfg):
         if db.has(job.id):
             continue
@@ -42,29 +43,39 @@ def cmd_run(a):
         if filtering.score(job, prof, cfg) < cfg["min_score"]:
             db.upsert(job, "skipped", notes=f"score {job.score} < {cfg['min_score']}")
             continue
+        job.salary = salary.annual_usd(job.description)
+        if job.salary and job.salary < cfg["pay"]["min_known_usd"]:
+            db.upsert(job, "skipped", notes=f"stated pay ~${job.salary:,} below minimum")
+            continue
+        job.priority = salary.priority(job.score, job.salary, cfg)
+        cands.append(job)
+    cands.sort(key=lambda j: -j.priority)          # highest-paid, best-fit first
+    made = 0
+    for job in cands[:cap]:
         plan, notes = tailor.tailor(prof, job, cfg)
-        d = OUT / f"{job.score:03d}_{slug(job.company)}_{slug(job.title)}"
+        d = OUT / f"{job.priority:05.1f}_{slug(job.company)}_{slug(job.title)}"
         d.mkdir(parents=True, exist_ok=True)
         render.build_resume(prof, plan, d / f"{slug(prof['contact']['name'])}_Resume.pdf")
         (d / "cover_letter.txt").write_text(plan["cover_letter"], encoding="utf-8")
+        pay = f"~${job.salary:,}/yr (USD)" if job.salary else "not stated"
         (d / "job.txt").write_text(f"{job.title} | {job.company} | {job.location}\n{job.url}\n"
-                                   f"apply email: {job.apply_email or '-'}\nATS keywords matched: "
+                                   f"pay: {pay}\napply email: {job.apply_email or '-'}\nATS keywords matched: "
                                    f"{', '.join(job.reasons)}\nnotes: {'; '.join(notes)}\n\n{job.description}",
                                    encoding="utf-8")
         (d / "plan.json").write_text(json.dumps({"subject": plan["email_subject"]}))
-        status = "approved" if cfg["auto_approve"] else "pending"
-        db.upsert(job, status, str(d), notes)
+        db.upsert(job, "approved" if cfg["auto_approve"] else "pending", str(d), notes)
         made += 1
-        print(f"[{job.score:3d}] {job.company} — {job.title}  ({job.location})")
-        if made >= cap:
-            break
+        print(f"[prio {job.priority:5.1f} | fit {job.score:3d} | {pay:>20}] {job.company} — {job.title}  ({job.location})")
+    skipped_over_cap = max(0, len(cands) - cap)
+    if skipped_over_cap:
+        print(f"({skipped_over_cap} lower-priority matches left for the next run)")
     print(f"\nscanned {seen} new postings, prepared {made}. Next: `review`, then `send`.")
 
 
 def cmd_review(a):
     db = DB(ROOT / "agent.db")
     for r in db.rows("pending"):
-        print(f"\n{r['score']:3d}  {r['company']} — {r['title']}  [{r['location']}]\n     {r['url'] or r['apply_email']}\n     {r['out_dir']}")
+        print(f"\n{r['priority']:5.1f}  ${r['salary']:,}  {r['company']} — {r['title']}  [{r['location']}]\n     {r['url'] or r['apply_email']}\n     {r['out_dir']}")
         if a.all:
             db.set_status(r["id"], "approved")
             continue
@@ -105,7 +116,7 @@ def cmd_send(a):
     if manual:
         print("\nSubmit these yourself on the employer site (pack is ready in each folder):")
         for r in manual:
-            print(f"  [{r['score']:3d}] {r['company']} — {r['title']}\n        {r['url']}\n        {r['out_dir']}")
+            print(f"  [{r['priority']:5.1f}] {r['company']} — {r['title']}\n        {r['url']}\n        {r['out_dir']}")
         print("\nAfter submitting, mark them:  python -m agent mark-applied <id-substring>")
 
 
