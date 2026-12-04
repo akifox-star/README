@@ -7,7 +7,7 @@ button{background:#ffb703;border:0;padding:12px 20px;font-weight:700;border-radi
 <input id="n" placeholder="Nom Prénom"><input id="t" placeholder="Poste visé"><input id="c" placeholder="Email / Téléphone">
 <textarea id="p" rows="3" placeholder="Résumé"></textarea><textarea id="e" rows="5" placeholder="Expériences (une par ligne)"></textarea>
 <textarea id="f" rows="3" placeholder="Formation (une par ligne)"></textarea><textarea id="s" rows="2" placeholder="Compétences, séparées par des virgules"></textarea>
-<button type="button" onclick="print()">Imprimer / PDF</button></form>
+<button type="button" onclick="print()">Imprimer / PDF</button> <a href="https://www.paypal.me/AkifMohamedAli/5EUR" style="display:inline-block;margin-top:10px">☕ Soutenir : 5 €</a></form>
 <div id="cv"></div>
 <script>const $=i=>document.getElementById(i).value.replace(/[<>&]/g,'');const L=x=>x.split('\n').filter(Boolean).map(l=>'<li>'+l+'</li>').join('');
 function r(){document.getElementById('cv').innerHTML=`<h1>${$('n')}</h1><b>${$('t')}</b><br><small>${$('c')}</small><h3>Profil</h3>${$('p')}<h3>Expériences</h3><ul>${L($('e'))}</ul><h3>Formation</h3><ul>${L($('f'))}</ul><h3>Compétences</h3>${$('s')}`}r()</script></body></html>
