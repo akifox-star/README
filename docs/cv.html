@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CV en 5 minutes</title>
+<style>body{font-family:system-ui,sans-serif;max-width:900px;margin:auto;padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:700px){body{grid-template-columns:1fr}}input,textarea{width:100%;padding:8px;margin:4px 0 10px;box-sizing:border-box}
+#cv{border:1px solid #ccc;padding:24px;min-height:400px}#cv h1{margin:0;color:#1a1a2e}#cv h3{border-bottom:2px solid #ffb703;margin-bottom:6px}
+button{background:#ffb703;border:0;padding:12px 20px;font-weight:700;border-radius:6px;cursor:pointer}@media print{form{display:none}body{display:block}#cv{border:0}}</style></head><body>
+<form oninput="r()"><h2>Votre CV</h2>
+<input id="n" placeholder="Nom Prénom"><input id="t" placeholder="Poste visé"><input id="c" placeholder="Email / Téléphone">
+<textarea id="p" rows="3" placeholder="Résumé"></textarea><textarea id="e" rows="5" placeholder="Expériences (une par ligne)"></textarea>
+<textarea id="f" rows="3" placeholder="Formation (une par ligne)"></textarea><textarea id="s" rows="2" placeholder="Compétences, séparées par des virgules"></textarea>
+<button type="button" onclick="print()">Imprimer / PDF</button> <a href="https://www.paypal.me/AkifMohamedAli/5EUR" style="display:inline-block;margin-top:10px">☕ Soutenir : 5 €</a></form>
+<div id="cv"></div>
+<script>const $=i=>document.getElementById(i).value.replace(/[<>&]/g,'');const L=x=>x.split('\n').filter(Boolean).map(l=>'<li>'+l+'</li>').join('');
+function r(){document.getElementById('cv').innerHTML=`<h1>${$('n')}</h1><b>${$('t')}</b><br><small>${$('c')}</small><h3>Profil</h3>${$('p')}<h3>Expériences</h3><ul>${L($('e'))}</ul><h3>Formation</h3><ul>${L($('f'))}</ul><h3>Compétences</h3>${$('s')}`}r()</script></body></html>

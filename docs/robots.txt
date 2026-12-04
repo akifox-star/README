@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://akifox-star.github.io/readme/sitemap.xml
